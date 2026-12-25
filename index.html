@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Experience LLM token streaming speeds, compare Apple Silicon bandwidth estimates, and calculate inference and coding task durations with TokenSpeed Lab.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TokenSpeed Lab — LLM Inference Speed Simulator">
+  <meta property="og:description" content="Experience token streaming, explore Apple Silicon estimates, and compare generation times.">
+  <meta property="og:url" content="https://dmoliveira.github.io/llm-inference-speed-simulator/">
+  <meta property="og:image" content="https://dmoliveira.github.io/llm-inference-speed-simulator/assets/hero.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://dmoliveira.github.io/llm-inference-speed-simulator/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+  <title>TokenSpeed Lab | LLM Inference Speed Simulator</title>
+  <script defer src="assets/core.js"></script>
+  <script defer src="assets/simulator.js"></script>
+</head>
+<body>
+  <a class="skip" href="#simulator">Skip to simulator</a>
+  <header class="topbar">
+    <div class="shell nav-inner">
+      <a class="brand" href="#top" aria-label="TokenSpeed Lab home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M18 3 7 18h9l-2 11 12-17h-9z"/></svg></span>
+        <span>TokenSpeed <b>Lab</b></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#simulator">Simulator</a>
+        <a href="#explorer">Apple Silicon</a>
+        <a href="#calculator">Calculator</a>
+        <a href="#duration">Task time</a>
+        <a href="#guide">Guide</a>
+      </nav>
+      <a class="repo-link" href="https://github.com/dmoliveira/llm-inference-speed-simulator">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.64.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.6c0 .26.18.57.69.48A10 10 0 0 0 12 2z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+  <main id="top" class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse"></span> Interactive inference lab</p>
+        <h1 id="hero-title">Feel the speed<br>of AI.</h1>
+        <p class="hero-description">Experience token streaming, compare hardware estimates, and see how inference speed changes your workflow.</p>
+        <a class="primary" href="#simulator">Launch simulator <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+    <div class="hero-facts" aria-label="Lab features">
+      <div><strong>1–500</strong><span>tokens / second</span></div>
+      <div><strong>M1–M7</strong><span>chip explorer</span></div>
+      <div><strong>100k</strong><span>token task planning</span></div>
+      <div><strong>Local</strong><span>no tracking or backend</span></div>
+    </div>
+    <section id="simulator" class="section" aria-labelledby="sim-title">
+      <div class="section-heading">
+        <div><p class="kicker">01 / Experience</p><h2 id="sim-title">Speed simulator</h2></div>
+        <p>One response, several streaming speeds.</p>
+      </div>
+      <div class="sim-grid">
+        <aside class="panel controls">
+          <h3>Simulation controls</h3>
+          <label for="text-mode">Response text</label>
+          <select id="text-mode"><option value="sample">Example response</option><option value="custom">Custom text</option></select>
+          <div id="custom-wrap" hidden><label for="custom-text">Your text</label><textarea id="custom-text" rows="5" maxlength="200000" placeholder="Paste a response to simulate…"></textarea></div>
+          <div class="control-label"><span>Streaming speeds</span><span id="lane-count" class="muted"></span></div>
+          <div id="speed-controls"></div>
+          <button id="add-lane" class="secondary" type="button">+ Add speed</button>
+          <button id="all-speeds" class="secondary" type="button">Compare all six</button>
+          <div class="control-actions">
+            <button id="play" class="primary" type="button">▶ Start streaming</button>
+            <button id="reset" class="secondary" type="button">Reset</button>
+          </div>
+          <p class="fine">Approximation uses 4 characters per token. All lanes share the same text and clock.</p>
+        </aside>
+        <div class="panel streams">
+          <div class="panel-title"><h3>Live response streams</h3><span id="sim-status" class="status">Ready</span></div>
+          <div id="lanes"></div>
+          <p id="stream-summary" class="fine"></p>
+        </div>
+      </div>
+    </section>
+    <section id="explorer" class="section" aria-labelledby="explorer-title">
+      <div class="section-heading"><div><p class="kicker">02 / Hardware</p><h2 id="explorer-title">Apple Silicon explorer</h2></div><p>Explore bandwidth-based estimates across generations.</p></div>
+      <div class="panel">
+        <div class="field-grid">
+          <div><label for="chip-tier">Chip family</label><select id="chip-tier"><option value="base">Base</option><option value="Pro">Pro</option><option value="Max">Max</option><option value="Ultra">Ultra</option></select></div>
+          <div><label for="explorer-model">Dense model size (B)</label><input id="explorer-model" type="number" min="0.5" max="1000" step="0.5" value="30"></div>
+          <div><label for="explorer-bits">Weight quantization</label><select id="explorer-bits"><option value="4">4 bit</option><option value="6">6 bit</option><option value="8">8 bit</option><option value="16">16 bit</option></select></div>
+        </div>
+        <div id="scenario-wrap" class="scenario"><label for="scenario-bandwidth">M7 hypothetical bandwidth <output id="scenario-value">220 GB/s</output></label><input id="scenario-bandwidth" type="range" min="50" max="1000" step="5" value="220"></div>
+        <div id="chip-chart" class="chart" aria-label="Estimated tokens per second by chip"></div>
+        <p class="fine">Estimates assume 65% of peak bandwidth, 0.5 extra bits per weight for quantization overhead, and one weight read per token. M7 is a hypothetical scenario. Missing tiers have no published entry. Select a row to inspect it in the calculator.</p>
+        <details><summary>Sources and assumptions</summary><p class="fine">Bandwidth values are published specifications or approximations of the highest listed configuration. Actual speeds vary with the runtime, model, context, and memory pressure. These are not measured benchmarks.</p><ul id="source-list"></ul></details>
+      </div>
+    </section>
+    <section id="calculator" class="section" aria-labelledby="calc-title">
+      <div class="section-heading"><div><p class="kicker">03 / Estimate</p><h2 id="calc-title">Inference calculator</h2></div><p>Adjust the assumptions to fit your setup.</p></div>
+      <div class="panel calc-grid">
+        <div class="calc-inputs">
+        <div class="field-grid">
+          <div><label for="calc-chip">Chip</label><select id="calc-chip"></select></div>
+          <div><label for="calc-bandwidth">Bandwidth (GB/s)</label><input id="calc-bandwidth" type="number" min="1" max="10000" value="614"></div>
+          <div><label for="calc-params">Dense parameters (B)</label><input id="calc-params" type="number" min="0.5" max="1000" step="0.5" value="30"></div>
+          <div><label for="calc-bits">Weight quantization</label><select id="calc-bits"><option value="4">4 bit</option><option value="6">6 bit</option><option value="8">8 bit</option><option value="16">16 bit</option></select></div>
+          <div><label for="calc-memory">Unified memory (GB)</label><input id="calc-memory" type="number" min="1" max="4096" value="128"></div>
+          <div><label for="calc-efficiency">Bandwidth efficiency <output id="efficiency-value">65%</output></label><input id="calc-efficiency" type="range" min="10" max="95" value="65"></div>
+        </div>
+        <div class="spec-controls">
+          <label class="check-label"><input id="spec-enabled" type="checkbox"> Model speculative decoding</label>
+          <div id="spec-fields" class="field-grid" hidden>
+            <div><label for="spec-tokens">Tokens per verification</label><input id="spec-tokens" type="number" min="1" max="8" step="0.1" value="2"></div>
+            <div><label for="spec-overhead">Draft overhead (%)</label><input id="spec-overhead" type="number" min="0" max="200" value="30"></div>
+          </div>
+          <p class="fine">Speculation assumes one verification costs one normal target step. Draft memory and extra verification compute are excluded.</p>
+        </div>
+        </div>
+        <div class="result-box" aria-live="polite"><span class="kicker">Estimated decode</span><strong id="calc-speed">—</strong><span>tokens / second</span><p id="calc-fit"></p></div>
+      </div>
+    </section>
+    <section id="duration" class="section" aria-labelledby="duration-title">
+      <div class="section-heading"><div><p class="kicker">04 / Planning</p><h2 id="duration-title">Task duration</h2></div><p>Compare generation time for a longer response.</p></div>
+      <div class="panel"><label for="task-tokens">Output tokens</label><input id="task-tokens" type="number" min="1" max="100000" step="1" value="10000"><div id="duration-list" class="duration-list"></div><p class="fine">Generation only. Prompt processing, tool calls and waiting time are excluded.</p></div>
+    </section>
+    <section id="guide" class="section" aria-labelledby="guide-title">
+      <div class="section-heading"><div><p class="kicker">05 / Reference</p><h2 id="guide-title">Performance guide</h2></div><p>Suggested targets for different workloads.</p></div>
+      <div class="guide-grid">
+        <article class="panel"><span class="kicker">Conversation</span><h3>General chat</h3><strong>30–50 tok/s</strong><p>Comfortable for interactive responses.</p></article>
+        <article class="panel"><span class="kicker">Engineering</span><h3>Coding assistant</h3><strong>60–100 tok/s</strong><p>Useful for iterative code review and edits.</p></article>
+        <article class="panel"><span class="kicker">Automation</span><h3>Agent workflows</h3><strong>150+ tok/s</strong><p>Helps when long outputs dominate wall time.</p></article>
+      </div>
+      <p class="fine">These are planning targets, not universal benchmarks. Model quality and tool latency also affect the experience.</p>
+    </section>
+  </main>
+  <footer class="shell footer"><span>TokenSpeed Lab · MIT licensed</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>

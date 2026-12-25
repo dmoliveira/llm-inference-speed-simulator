@@ -1,0 +1,23 @@
+[
+  {"id":"M1","generation":1,"bandwidth":68.25,"source":"https://www.classes.cs.uchicago.edu/archive/2022/spring/52060-1/modules/m1/m1.pdf"},
+  {"id":"M1 Pro","generation":1,"bandwidth":200,"source":"https://www.apple.com/id/business/mac/pdf/Apple-at-Work-Apple-Silicon-Overview.pdf"},
+  {"id":"M1 Max","generation":1,"bandwidth":400,"source":"https://www.apple.com/id/business/mac/pdf/Apple-at-Work-Apple-Silicon-Overview.pdf"},
+  {"id":"M1 Ultra","generation":1,"bandwidth":800,"source":"https://www.apple.com/newsroom/2022/03/apple-unveils-m1-ultra-the-worlds-most-powerful-chip-for-a-personal-computer/"},
+  {"id":"M2","generation":2,"bandwidth":100,"source":"https://www.apple.com/newsroom/2022/06/apple-unveils-m2-with-breakthrough-performance-and-capabilities/"},
+  {"id":"M2 Pro","generation":2,"bandwidth":200,"source":"https://www.apple.com/mac/compare/?modelList=Mac-studio-2023%2CMacBook-Pro-16-M2"},
+  {"id":"M2 Max","generation":2,"bandwidth":400,"source":"https://support.apple.com/en-us/111835"},
+  {"id":"M2 Ultra","generation":2,"bandwidth":800,"source":"https://support.apple.com/en-us/111835"},
+  {"id":"M3","generation":3,"bandwidth":100,"source":"https://support.apple.com/en-us/117735"},
+  {"id":"M3 Pro","generation":3,"bandwidth":150,"source":"https://support.apple.com/en-us/117736"},
+  {"id":"M3 Max","generation":3,"bandwidth":400,"source":"https://support.apple.com/en-us/117736"},
+  {"id":"M3 Ultra","generation":3,"bandwidth":819,"source":"https://support.apple.com/en-us/122211"},
+  {"id":"M4","generation":4,"bandwidth":120,"source":"https://support.apple.com/en-us/121555"},
+  {"id":"M4 Pro","generation":4,"bandwidth":273,"source":"https://support.apple.com/en-us/121553"},
+  {"id":"M4 Max","generation":4,"bandwidth":546,"source":"https://support.apple.com/en-us/121553"},
+  {"id":"M5","generation":5,"bandwidth":153,"source":"https://www.apple.com/macbook-pro/specs/"},
+  {"id":"M5 Pro","generation":5,"bandwidth":307,"source":"https://support.apple.com/en-us/126318"},
+  {"id":"M5 Max","generation":5,"bandwidth":614,"source":"https://support.apple.com/en-us/126318"},
+  {"id":"M5 Ultra","generation":5,"bandwidth":1200,"source":"https://support.apple.com/en-us/128107"},
+  {"id":"M6","generation":6,"bandwidth":153,"source":"https://www.apple.com/mac-mini/specs/"},
+  {"id":"M7 scenario","generation":7,"bandwidth":220,"hypothetical":true}
+]

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dmoliveira.github.io/llm-inference-speed-simulator/sitemap.xml
