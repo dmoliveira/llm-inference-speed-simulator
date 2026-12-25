@@ -1,6 +1,8 @@
 (function () {
   'use strict';
   const T = window.TokenSpeed;
+  const samples = window.TokenSpeedSamples;
+  const defaultSpeeds = [15, 30, 60, 90, 120, 240];
   const $ = id => document.getElementById(id);
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -9,11 +11,16 @@
     return node;
   };
   const colors = ['#8eabff', '#b69aff', '#64dfbf', '#f5b76c', '#ff94ba', '#7bd8f4'];
-  let speeds = [30, 90, 300];
+  let speeds = [...defaultSpeeds];
   let running = false, elapsed = 0, started = 0, frame = 0, state = 'ready';
   let laneNodes = [], textChars = [];
   let chips = [];
-  const currentText = () => $('text-mode').value === 'custom' ? $('custom-text').value : T.sample;
+  const currentText = () => {
+    if ($('text-mode').value === 'custom') return $('custom-text').value;
+    const sample = samples[$('text-mode').value].text;
+    return Array(Number($('sample-length').value)).fill(sample).join('\n\n');
+  };
+  const currentFormat = () => $('text-mode').value === 'custom' ? $('custom-format').value : samples[$('text-mode').value].format;
   const totalTokens = () => Math.ceil(textChars.length / 4);
 
   function stopClock() {
@@ -28,6 +35,14 @@
   }
   function makeLanes() {
     $('lanes').replaceChildren();
+    const selected = $('lane-view').value;
+    $('lane-view').replaceChildren();
+    const all = el('option', '', 'All streams'); all.value = 'all'; $('lane-view').append(all);
+    speeds.forEach((speed, index) => {
+      const option = el('option', '', speed + ' tok/s · stream ' + (index + 1));
+      option.value = String(index); $('lane-view').append(option);
+    });
+    $('lane-view').value = Array.from($('lane-view').options).some(option => option.value === selected) ? selected : 'all';
     laneNodes = speeds.map((speed, index) => {
       const lane = el('article', 'lane');
       lane.style.setProperty('--lane', colors[index]);
@@ -35,7 +50,9 @@
       const title = el('strong', '', speed + ' tok/s');
       const meta = el('span', 'lane-meta');
       head.append(title, meta);
-      const output = el('div', 'lane-output');
+      const output = el('div', 'lane-output format-' + currentFormat());
+      output.tabIndex = 0;
+      output.setAttribute('role', 'region');
       output.setAttribute('aria-label', 'Response at ' + speed + ' tokens per second');
       const track = el('div', 'track');
       track.setAttribute('role', 'progressbar');
@@ -48,6 +65,18 @@
       $('lanes').append(lane);
       return {meta, output, track, fill, shown:-1};
     });
+    updateView();
+  }
+  function updateView() {
+    const selected = $('lane-view').value;
+    $('lanes').classList.toggle('focused', selected !== 'all');
+    Array.from($('lanes').children).forEach((lane, index) => {
+      lane.hidden = selected !== 'all' && selected !== String(index);
+      if (!lane.hidden && state !== 'ready' && $('follow-output').checked) {
+        const output = lane.querySelector('.lane-output');
+        output.scrollTop = output.scrollHeight;
+      }
+    });
   }
   function draw() {
     const total = totalTokens();
@@ -58,9 +87,15 @@
         ? T.timeLabel(T.duration(total, speeds[index])) + ' estimated'
         : count + ' / ' + total + ' tokens';
       if (lane.shown !== count) {
-        lane.output.textContent = state === 'ready' ? textChars.slice(0, 160).join('') + (textChars.length > 160 ? '…' : '')
-          : textChars.slice(0, count * 4).join('');
-        lane.output.scrollTop = lane.output.scrollHeight;
+        if (state === 'ready') {
+          lane.output.textContent = textChars.slice(0, 280).join('') + (textChars.length > 280 ? '…' : '');
+        } else {
+          if (lane.shown < 0) lane.output.replaceChildren(document.createTextNode(''));
+          if (!lane.output.firstChild) lane.output.append(document.createTextNode(''));
+          const previous = Math.max(0, lane.shown);
+          lane.output.firstChild.appendData(textChars.slice(previous * 4, count * 4).join(''));
+        }
+        if (state !== 'ready' && $('follow-output').checked) lane.output.scrollTop = lane.output.scrollHeight;
         lane.shown = count;
       }
       lane.fill.style.width = percent + '%';
@@ -140,14 +175,24 @@
     if (speeds.length < 6) { speeds.push(150); renderControls(); reset(); }
   });
   $('all-speeds').addEventListener('click', () => {
-    speeds = [15, 30, 60, 90, 150, 300]; renderControls(); reset();
+    speeds = [...defaultSpeeds]; renderControls(); reset();
   });
   $('play').addEventListener('click', play);
   $('reset').addEventListener('click', reset);
   $('text-mode').addEventListener('change', () => {
-    $('custom-wrap').hidden = $('text-mode').value !== 'custom'; reset();
+    $('custom-wrap').hidden = $('text-mode').value !== 'custom';
+    $('sample-length-wrap').hidden = $('text-mode').value === 'custom'; reset();
   });
+  $('sample-length').addEventListener('change', reset);
   $('custom-text').addEventListener('input', reset);
+  $('custom-format').addEventListener('change', reset);
+  $('lane-view').addEventListener('change', updateView);
+  $('follow-output').addEventListener('change', updateView);
+  function updateTextSize() {
+    $('lanes').style.setProperty('--stream-font', $('text-size').value + 'px');
+  }
+  $('text-size').addEventListener('change', updateTextSize);
+  updateTextSize();
   renderControls(); reset();
 
   const bounded = (id, fallback) => {

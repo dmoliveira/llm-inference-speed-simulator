@@ -67,7 +67,8 @@ async function main() {
     await send('Emulation.setDeviceMetricsOverride', {width:1440,height:1000,deviceScaleFactor:1,mobile:false});
     await send('Page.navigate', {url:'http://127.0.0.1:' + server.address().port + '/'});
     await until(() => evaluate("document.querySelectorAll('.chart-row').length === 7"), 'hardware chart');
-    assert.equal(await evaluate("document.querySelectorAll('.lane').length"), 3);
+    assert.equal(await evaluate("document.querySelectorAll('.lane').length"), 6);
+    assert.equal(await evaluate("Array.from(document.querySelectorAll('.lane-head strong')).map(x=>x.textContent).join(',')"), '15 tok/s,30 tok/s,60 tok/s,90 tok/s,120 tok/s,240 tok/s');
     assert.equal(await evaluate("document.getElementById('calc-chip').value"), 'M5 Max');
     if (process.env.SCREENSHOT_PATH) {
       const shot = await send('Page.captureScreenshot', {format:'png'});
@@ -81,13 +82,26 @@ async function main() {
     await evaluate("document.getElementById('play').click()");
     await evaluate("document.getElementById('reset').click()");
     assert.equal(await evaluate("document.getElementById('sim-status').textContent"), 'Ready');
+    await evaluate("document.querySelector('.remove').click()");
+    assert.equal(await evaluate("document.querySelectorAll('.lane').length"), 5);
     await evaluate("document.getElementById('add-lane').click()");
-    assert.equal(await evaluate("document.querySelectorAll('.lane').length"), 4);
+    assert.equal(await evaluate("document.querySelectorAll('.lane').length"), 6);
+    for (const mode of ['prose','math','code','mixed','json']) {
+      await evaluate("document.getElementById('text-mode').value=" + JSON.stringify(mode) + ";document.getElementById('text-mode').dispatchEvent(new Event('change'))");
+      assert.ok((await evaluate("document.querySelector('.lane-output').textContent")).length > 100);
+    }
+    await evaluate("document.getElementById('lane-view').value='2';document.getElementById('lane-view').dispatchEvent(new Event('change'))");
+    assert.equal(await evaluate("document.querySelectorAll('.lane:not([hidden])').length"), 1);
+    await evaluate("document.getElementById('lane-view').value='all';document.getElementById('lane-view').dispatchEvent(new Event('change'))");
     await evaluate("document.getElementById('text-mode').value='custom';document.getElementById('text-mode').dispatchEvent(new Event('change'));document.getElementById('custom-text').value='Hello';document.getElementById('custom-text').dispatchEvent(new Event('input'));document.getElementById('play').click()");
     await until(() => evaluate("document.getElementById('sim-status').textContent === 'Complete'"), 'custom stream completion');
     assert.equal(await evaluate("document.querySelector('.lane-output').textContent"), 'Hello');
     await evaluate("document.getElementById('all-speeds').click()");
     assert.equal(await evaluate("document.querySelectorAll('.lane').length"), 6);
+    await evaluate("document.querySelector('.remove').click();document.querySelector('.remove').click();document.querySelector('.remove').click();document.querySelector('.remove').click();document.querySelector('.remove').click();document.querySelector('.speed-control input[type=number]').value=500;document.querySelector('.speed-control input[type=number]').dispatchEvent(new Event('change'));document.getElementById('custom-text').value='Scrolling test text. '.repeat(300);document.getElementById('custom-text').dispatchEvent(new Event('input'));document.getElementById('play').click()");
+    await sleep(600);
+    assert.equal(await evaluate("document.querySelector('.lane-output').scrollTop > 0"), true);
+    await evaluate("document.getElementById('reset').click();document.getElementById('all-speeds').click()");
     await evaluate("document.getElementById('spec-enabled').click()");
     assert.equal(await evaluate("document.getElementById('spec-fields').hidden"), false);
     await evaluate("document.getElementById('chip-tier').value='Max';document.getElementById('chip-tier').dispatchEvent(new Event('input'))");

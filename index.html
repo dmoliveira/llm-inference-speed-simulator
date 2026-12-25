@@ -15,6 +15,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/styles.css">
   <title>TokenSpeed Lab | LLM Inference Speed Simulator</title>
+  <script defer src="assets/samples.js"></script>
   <script defer src="assets/core.js"></script>
   <script defer src="assets/simulator.js"></script>
 </head>
@@ -63,20 +64,40 @@
         <aside class="panel controls">
           <h3>Simulation controls</h3>
           <label for="text-mode">Response text</label>
-          <select id="text-mode"><option value="sample">Example response</option><option value="custom">Custom text</option></select>
-          <div id="custom-wrap" hidden><label for="custom-text">Your text</label><textarea id="custom-text" rows="5" maxlength="200000" placeholder="Paste a response to simulate…"></textarea></div>
+          <select id="text-mode">
+            <option value="prose">Plain prose</option>
+            <option value="math">Math explanation</option>
+            <option value="code">Python code</option>
+            <option value="mixed">Technical text + math + code</option>
+            <option value="json">Structured JSON</option>
+            <option value="custom">Custom text</option>
+          </select>
+          <div id="custom-wrap" hidden><label for="custom-text">Your text</label><textarea id="custom-text" rows="5" maxlength="200000" placeholder="Paste a response to simulate…"></textarea>
+            <label for="custom-format">Display format</label>
+            <select id="custom-format"><option value="prose">Prose</option><option value="code">Code</option><option value="math">Math</option><option value="mixed">Mixed</option></select>
+          </div>
+          <div id="sample-length-wrap">
+            <label for="sample-length">Sample length</label>
+            <select id="sample-length"><option value="1">Standard</option><option value="3" selected>Extended · 3×</option><option value="8">Long · 8×</option></select>
+          </div>
+          <label for="text-size">Text size</label>
+          <select id="text-size"><option value="16">Medium</option><option value="18" selected>Large</option><option value="22">Extra large</option></select>
           <div class="control-label"><span>Streaming speeds</span><span id="lane-count" class="muted"></span></div>
           <div id="speed-controls"></div>
           <button id="add-lane" class="secondary" type="button">+ Add speed</button>
-          <button id="all-speeds" class="secondary" type="button">Compare all six</button>
+          <button id="all-speeds" class="secondary" type="button">Restore default speeds</button>
           <div class="control-actions">
             <button id="play" class="primary" type="button">▶ Start streaming</button>
             <button id="reset" class="secondary" type="button">Reset</button>
           </div>
-          <p class="fine">Approximation uses 4 characters per token. All lanes share the same text and clock.</p>
+          <p class="fine">Each simulated token is about 4 characters. All lanes share the same text and clock. Longer runs repeat the sample. Real tokenizers vary by content.</p>
         </aside>
         <div class="panel streams">
           <div class="panel-title"><h3>Live response streams</h3><span id="sim-status" class="status">Ready</span></div>
+          <div class="stream-options">
+            <label for="lane-view">View <select id="lane-view"><option value="all">All streams</option></select></label>
+            <label class="check-label"><input id="follow-output" type="checkbox" checked> Auto-scroll text</label>
+          </div>
           <div id="lanes"></div>
           <p id="stream-summary" class="fine"></p>
         </div>

@@ -11,7 +11,7 @@
 
 ## ✨ Features
 
-- **Speed simulator** compares up to six streams from 1 to 500 tokens per second. Compare all six presets, pause, resume, replay, or paste your own text.
+- **Speed simulator** compares up to six streams from 1 to 500 tokens per second. The default speeds are 15, 30, 60, 90, 120, and 240 tokens/s. Compare all streams or focus on one, pause, resume, replay, and auto-scroll each response. Choose prose, math, Python, mixed technical text, JSON, or your own text. Choose standard, extended (3×), or long (8×) sample runs and adjust the display size to suit your screen.
 - **Apple Silicon explorer** compares bandwidth-based estimates for M1 through M6 and an adjustable, hypothetical M7 scenario. Switch between available base, Pro, Max and Ultra chips.
 - **Inference calculator** estimates dense-model decoding speed from bandwidth, parameter count, quantization, efficiency, memory budget and optional speculative decoding assumptions.
 - **Task duration** compares generation times for up to 100,000 output tokens.
@@ -29,7 +29,7 @@ Open http://localhost:8000. The hardware data is loaded over HTTP. No build step
 
 ## 📐 How estimates work
 
-The simulator approximates one token per four Unicode characters. It uses elapsed time to synchronize streams and does not run an actual language model.
+The simulator approximates one token per four Unicode characters. Actual tokenization varies, especially for code and math. It uses elapsed time to synchronize streams and does not run an actual language model.
 
 The calculator assumes a dense model reads its weights once per output token. Estimated weight size in decimal GB is parameters in billions multiplied by (weight bits + 0.5) / 8. Estimated tokens/s is peak bandwidth multiplied by the selected efficiency divided by estimated weight size. A model is marked as fitting when weights occupy at most 80% of the selected memory. The remaining 20% is a rough allowance for the OS, runtime and KV cache.
 

@@ -817,3 +817,91 @@ details li {
 #all-speeds {
   margin-top:8px;
 }
+
+/* Keep streams visible side by side while each response scrolls independently. */
+#lanes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#lanes.focused {
+  grid-template-columns: minmax(0, 1fr);
+}
+#lanes .lane {
+  margin: 0;
+}
+.stream-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stream-options > label:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.stream-options select {
+  width: auto;
+  max-width: 180px;
+  padding: 6px 9px;
+}
+.lane-output {
+  height: 250px;
+  font-size: var(--stream-font, 18px);
+  line-height: 1.55;
+  scrollbar-color: #4b5d83 #152038;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.lane-output:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.lane-output.format-code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: calc(var(--stream-font, 18px) * .88);
+  line-height: 1.5;
+  color: #c1d9ff;
+  tab-size: 4;
+}
+.lane-output.format-math {
+  font-family: Georgia, "Times New Roman", serif;
+}
+.controls > label[for="text-size"], #custom-wrap label[for="custom-format"] {
+  margin-top: 13px;
+}
+@media (max-width: 1000px) {
+  .sim-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #speed-controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 14px;
+  }
+}
+@media (max-width: 650px) {
+  #lanes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #speed-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 9px;
+  }
+  .speed-control {
+    grid-template-columns: minmax(0, 1fr) 52px 20px;
+    gap: 4px;
+  }
+  .lane-output {
+    height: 220px;
+  }
+}
+
+#sample-length-wrap {
+  margin-top: 13px;
+}

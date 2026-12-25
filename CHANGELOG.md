@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Set default streams to 15, 30, 60, 90, 120, and 240 tokens/s.
+- Add prose, math, Python, mixed and JSON samples with selectable lengths.
+- Add larger adjustable text, automatic scrolling and a single-stream view.
+
 ## v1.0.0
 
 - Launch the responsive TokenSpeed Lab GitHub Pages site.

@@ -37,3 +37,11 @@ test('speculative decoding accounts for draft overhead', () => {
   const speculative = T.estimate({...base, tokensPerVerification:2, draftOverhead:.25}).speed;
   assert.equal(speculative, plain * 2 / 1.25);
 });
+
+test('sample library includes prose, math, code, mixed and valid JSON', () => {
+  const samples = require('../assets/samples.js');
+  for (const key of ['prose', 'math', 'code', 'mixed', 'json']) {
+    assert.ok(samples[key].text.length > 800);
+  }
+  assert.equal(JSON.parse(samples.json.text).settings.quantization_bits, 4);
+});
