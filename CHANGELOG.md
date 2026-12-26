@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Redesign the site with a throughput preview, playback above stream settings, side-by-side mobile streams, and clearer hardware and timing charts.
 - Set default streams to 15, 30, 60, 90, 120, and 240 tokens/s.
 - Add prose, math, Python, mixed and JSON samples with selectable lengths.
 - Add larger adjustable text, automatic scrolling and a single-stream view.

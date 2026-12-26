@@ -57,7 +57,7 @@ node tests/browser-smoke.cjs
 
 ## 🎨 Artwork
 
-The hero was generated with the built-in image tool. Its exact model was not exposed by the tool. The prompt is recorded in [the artwork notes](docs/hero-prompt.md).
+The processor artwork above also appears in the site's social preview. It was generated with the built-in image tool, which did not expose the model. The prompt is recorded in [the artwork notes](docs/hero-prompt.md).
 
 ## 📦 Releases and contributions
 
