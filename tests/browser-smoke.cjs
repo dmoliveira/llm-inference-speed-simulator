@@ -64,9 +64,11 @@ async function main() {
     };
     await send('Runtime.enable');
     await send('Page.enable');
+    const url = 'http://127.0.0.1:' + server.address().port + '/';
     await send('Emulation.setDeviceMetricsOverride', {width:1440,height:1000,deviceScaleFactor:1,mobile:false});
-    await send('Page.navigate', {url:'http://127.0.0.1:' + server.address().port + '/'});
+    await send('Page.navigate', {url});
     await until(() => evaluate("document.querySelectorAll('.chart-row').length === 7"), 'hardware chart');
+    assert.ok(await evaluate("document.getElementById('play').getBoundingClientRect().bottom <= innerHeight"), 'Playback visible without scrolling on desktop');
     assert.equal(await evaluate("document.querySelectorAll('.lane').length"), 6);
     assert.equal(await evaluate("Array.from(document.querySelectorAll('.lane-head strong')).map(x=>x.textContent).join(',')"), '15 tok/s,30 tok/s,60 tok/s,90 tok/s,120 tok/s,240 tok/s');
     assert.equal(await evaluate("document.getElementById('calc-chip').value"), 'M5 Max');
@@ -112,9 +114,13 @@ async function main() {
     assert.match(await evaluate("document.getElementById('calc-fit').textContent"), /Exceeds/);
     await evaluate("document.getElementById('task-tokens').value=300;document.getElementById('task-tokens').dispatchEvent(new Event('input'))");
     assert.match(await evaluate("document.getElementById('duration-list').textContent"), /10s/);
-    await send('Emulation.setDeviceMetricsOverride', {width:390,height:844,deviceScaleFactor:1,mobile:false});
-    await sleep(200);
+    await send('Emulation.setDeviceMetricsOverride', {width:390,height:844,deviceScaleFactor:1,mobile:true});
+    await send('Page.navigate', {url:url + '?mobile'});
+    await until(() => evaluate("location.search === '?mobile' && document.querySelectorAll('.chart-row').length === 7"), 'mobile startup');
     assert.equal(await evaluate("document.documentElement.scrollWidth <= window.innerWidth"), true);
+    assert.ok(await evaluate("document.getElementById('play').getBoundingClientRect().bottom <= innerHeight"), 'Playback visible without scrolling on mobile');
+    assert.equal(await evaluate("document.getElementById('stream-settings').open"), false);
+    assert.ok(await evaluate("document.querySelectorAll('.lane')[0].offsetTop === document.querySelectorAll('.lane')[1].offsetTop"), 'Mobile streams are side by side');
     assert.deepEqual(errors, []);
     console.log('Browser smoke checks passed');
   } finally {

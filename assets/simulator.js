@@ -10,7 +10,7 @@
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const colors = ['#8eabff', '#b69aff', '#64dfbf', '#f5b76c', '#ff94ba', '#7bd8f4'];
+  const colors = ['#a5b9ff', '#c8b5f3', '#72dccc', '#f4cb94', '#f6aecd', '#adf8c1'];
   let speeds = [...defaultSpeeds];
   let running = false, elapsed = 0, started = 0, frame = 0, state = 'ready';
   let laneNodes = [], textChars = [];
@@ -29,9 +29,11 @@
     running = false;
   }
   function setStatus(next) {
+    if (state === next) return;
     state = next;
+    $('sim-workbench').dataset.state = next;
     $('sim-status').textContent = {ready:'Ready', playing:'Streaming', paused:'Paused', done:'Complete'}[next];
-    $('play').textContent = {ready:'▶ Start streaming', playing:'Ⅱ Pause', paused:'▶ Resume', done:'↻ Replay'}[next];
+    $('play-label').textContent = {ready:'Start streaming', playing:'Pause', paused:'Resume', done:'Replay'}[next];
   }
   function makeLanes() {
     $('lanes').replaceChildren();
@@ -39,7 +41,7 @@
     $('lane-view').replaceChildren();
     const all = el('option', '', 'All streams'); all.value = 'all'; $('lane-view').append(all);
     speeds.forEach((speed, index) => {
-      const option = el('option', '', speed + ' tok/s · stream ' + (index + 1));
+      const option = el('option', '', speed + ' tok/s · #' + (index + 1));
       option.value = String(index); $('lane-view').append(option);
     });
     $('lane-view').value = Array.from($('lane-view').options).some(option => option.value === selected) ? selected : 'all';
@@ -47,7 +49,8 @@
       const lane = el('article', 'lane');
       lane.style.setProperty('--lane', colors[index]);
       const head = el('div', 'lane-head');
-      const title = el('strong', '', speed + ' tok/s');
+      const title = el('strong', '', speed);
+      title.append(el('span', 'lane-unit', ' tok/s'));
       const meta = el('span', 'lane-meta');
       head.append(title, meta);
       const output = el('div', 'lane-output format-' + currentFormat());
@@ -82,9 +85,9 @@
     const total = totalTokens();
     laneNodes.forEach((lane, index) => {
       const count = state === 'ready' ? 0 : Math.min(total, Math.floor(elapsed * speeds[index] / 1000));
-      const percent = total ? Math.round(count / total * 100) : 0;
+      const percent = total ? count / total * 100 : 0;
       lane.meta.textContent = state === 'ready'
-        ? T.timeLabel(T.duration(total, speeds[index])) + ' estimated'
+        ? T.timeLabel(T.duration(total, speeds[index])) + ' est.'
         : count + ' / ' + total + ' tokens';
       if (lane.shown !== count) {
         if (state === 'ready') {
@@ -99,7 +102,7 @@
         lane.shown = count;
       }
       lane.fill.style.width = percent + '%';
-      lane.track.setAttribute('aria-valuenow', String(percent));
+      lane.track.setAttribute('aria-valuenow', String(Math.floor(percent)));
     });
   }
   function reset() {
@@ -110,7 +113,8 @@
     makeLanes();
     draw();
     const total = totalTokens();
-    $('stream-summary').textContent = total ? 'Approximately ' + total.toLocaleString() + ' tokens · Preview shown until streaming starts.' : 'Enter some custom text to start.';
+    $('lanes').hidden = total === 0;
+    $('stream-summary').textContent = total ? 'Text preview · About ' + total.toLocaleString() + ' tokens per stream.' : 'Enter some custom text to start.';
     $('play').disabled = total === 0;
   }
   function tick(now) {
@@ -139,7 +143,7 @@
     setStatus('playing');
     running = true;
     started = performance.now() - elapsed;
-    $('stream-summary').textContent = 'Streaming approximately ' + totalTokens().toLocaleString() + ' tokens per lane.';
+    $('stream-summary').textContent = 'About ' + totalTokens().toLocaleString() + ' tokens per stream.';
     draw();
     frame = requestAnimationFrame(tick);
   }
@@ -179,10 +183,12 @@
   });
   $('play').addEventListener('click', play);
   $('reset').addEventListener('click', reset);
-  $('text-mode').addEventListener('change', () => {
+  function updateTextMode() {
     $('custom-wrap').hidden = $('text-mode').value !== 'custom';
-    $('sample-length-wrap').hidden = $('text-mode').value === 'custom'; reset();
-  });
+    $('sample-length-wrap').hidden = $('text-mode').value === 'custom';
+    reset();
+  }
+  $('text-mode').addEventListener('change', updateTextMode);
   $('sample-length').addEventListener('change', reset);
   $('custom-text').addEventListener('input', reset);
   $('custom-format').addEventListener('change', reset);
@@ -192,8 +198,9 @@
     $('lanes').style.setProperty('--stream-font', $('text-size').value + 'px');
   }
   $('text-size').addEventListener('change', updateTextSize);
+  $('stream-settings').open = window.matchMedia('(min-width: 960px)').matches;
   updateTextSize();
-  renderControls(); reset();
+  renderControls(); updateTextMode();
 
   const bounded = (id, fallback) => {
     const input = $(id);
@@ -246,12 +253,15 @@
       const row = el('button', 'chart-row' + (chip.hypothetical ? ' scenario-row' : ''));
       row.type = 'button';
       const bar = el('span', 'bar');
+      bar.setAttribute('aria-hidden', 'true');
       const fill = el('i'); fill.style.width = (speed / max * 100) + '%'; bar.append(fill);
-      row.append(el('span', '', chip.id), bar, el('small', '', speed.toFixed(1) + ' tok/s'));
+      const arrow = el('span', 'chart-arrow', '↗');
+      arrow.setAttribute('aria-hidden', 'true');
+      row.append(el('span', '', chip.id), bar, el('small', '', speed.toFixed(1) + ' tok/s'), arrow);
       row.setAttribute('aria-label', chip.id + ', estimated ' + speed.toFixed(1) + ' tokens per second. Open calculator.');
       row.addEventListener('click', () => {
         selectChip(chip.id, true);
-        $('calculator').scrollIntoView({behavior:'smooth'});
+        $('calculator').scrollIntoView();
         $('calc-chip').focus({preventScroll:true});
       });
       $('chip-chart').append(row);
@@ -287,15 +297,21 @@
     });
     renderChart();
   }).catch(() => {
-    $('chip-chart').append(el('p', 'fine', 'Hardware data could not be loaded. Serve the site over HTTP and reload.'));
+    $('chip-chart').replaceChildren(el('p', 'fine', 'Hardware data could not be loaded. Reload the page to try again.'));
   });
 
   function renderDuration() {
     const tokens = Math.round(bounded('task-tokens', 10000));
+    const comparisonSpeeds = [15, 30, 60, 90, 150, 300];
+    const longest = T.duration(tokens, comparisonSpeeds[0]);
     $('duration-list').replaceChildren();
-    [15,30,60,90,150,300].forEach(speed => {
+    comparisonSpeeds.forEach(speed => {
+      const seconds = T.duration(tokens, speed);
       const item = el('div', 'duration-item');
-      item.append(el('span', '', speed + ' tok/s'), el('strong', '', T.timeLabel(T.duration(tokens, speed))));
+      const track = el('div', 'duration-track');
+      track.setAttribute('aria-hidden', 'true');
+      track.style.setProperty('--duration', (seconds / longest * 100) + '%');
+      item.append(el('span', '', speed + ' tok/s'), el('strong', '', T.timeLabel(seconds)), track);
       $('duration-list').append(item);
     });
   }
